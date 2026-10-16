@@ -91,6 +91,16 @@ Confirm with `can-flasher … discover`. See [Command line](Command-Line#how-to-
 
 See [Burn bootloader](Burn-Bootloader).
 
+## USB (DFU) doesn't find the board
+
+**Cause:** the board isn't in DFU mode, or (on Windows) the WinUSB driver isn't bound to it.
+
+**Fix:**
+1. Hold **BOOT0** high *while* the board resets or powers up. Setting it high afterwards does nothing.
+2. Use the board's USB port, not the CAN adapter's, and a data cable (some cables only carry power).
+3. On Windows, run Zadig once with the board in DFU mode and bind **STM32 BOOTLOADER** to **WinUSB**. On Linux, add the udev rule from [Installation](Installation#how-to-set-up-usb-dfu-only-for-new-boards).
+4. If it still doesn't show up, use **ST-LINK (SWD)** instead. That path is unchanged.
+
 ## Telemetry shows nothing
 
 **Cause and fix:**

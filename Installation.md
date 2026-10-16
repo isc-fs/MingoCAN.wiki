@@ -106,6 +106,16 @@ You only need this to burn the bootloader onto a brand-new board with **Burn boo
 | Windows | Run [Zadig](https://zadig.akeo.ie/) once: pick the **ST-Link Debug** interface, set the driver to **WinUSB**, click **Replace Driver**. |
 | Linux | `sudo apt-get install libusb-1.0-0`, then install the [ST-LINK udev rule](https://github.com/stlink-org/stlink/blob/master/config/udev/rules.d/49-stlinkv2.rules) into `/etc/udev/rules.d/` and run `sudo udevadm control --reload-rules && sudo udevadm trigger`. |
 
+## How to set up USB DFU (only for new boards)
+
+Since 3.2.0, **Burn bootloader** can also use the board's own USB port instead of an ST-LINK (**Connection → USB (DFU)**). Put the board in DFU mode first: hold BOOT0 high, connect USB, then reset it. It shows up as **STM32 BOOTLOADER** (USB `0483:DF11`).
+
+| OS | Setup |
+|---|---|
+| macOS | Nothing to install. |
+| Windows | With the board in DFU mode, run [Zadig](https://zadig.akeo.ie/) once: pick **STM32 BOOTLOADER**, set the driver to **WinUSB**, click **Replace Driver**. |
+| Linux | Add `SUBSYSTEMS=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="df11", MODE="0666"` to `/etc/udev/rules.d/50-stm32-dfu.rules`, then run `sudo udevadm control --reload-rules && sudo udevadm trigger`. |
+
 ## How to check it worked
 
 1. Plug in your adapter.

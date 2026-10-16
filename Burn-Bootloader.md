@@ -1,11 +1,18 @@
 # Burn Bootloader
 
-The **Burn bootloader** view puts the team's CAN bootloader onto a board through an ST-LINK debug probe (SWD). You do this once per board, when it's new or after its chip has been erased. After that, every firmware update goes over CAN from [Flashing over CAN](Flashing-over-CAN).
+The **Burn bootloader** view puts the team's CAN bootloader onto a board, either through an ST-LINK debug probe (SWD) or, since 3.2.0, straight over the board's own USB port (DFU) with no probe at all. You do this once per board, when it's new or after its chip has been erased. After that, every firmware update goes over CAN from [Flashing over CAN](Flashing-over-CAN).
 
 ![The Burn bootloader view with an ST-LINK attached](images/burn-bootloader.png)
 *The Burn bootloader view: **Probe**, **Firmware** and **Options**. The yellow banner warns that the board won't get a node ID.*
 
 ## Before you start
+
+Pick a **Connection** at the top of the view:
+
+- **ST-LINK (SWD)**: needs the probe, as below.
+- **USB (DFU)**: needs only a USB cable. See [How to burn over USB (no ST-LINK)](#how-to-burn-over-usb-no-st-link).
+
+For **ST-LINK (SWD)**:
 
 - **An ST-LINK probe** wired to the board's SWD header, and the board powered.
 - **USB access to the probe.** macOS needs nothing extra. Windows needs the WinUSB driver installed once with Zadig; Linux needs the ST-LINK udev rule. See [Installation](Installation).
@@ -28,6 +35,31 @@ The board is now ready to flash over CAN.
 
 ![A finished burn, provisioned as AMS](images/burn-bootloader-done.png)
 *After a burn: the fetched release (here v1.7.0), the chosen role, and the success banner with the chip's fingerprint.*
+
+## How to burn over USB (no ST-LINK)
+
+New in 3.2.0. The STM32's own ROM bootloader takes the image over the board's USB port (DFU mode), so you don't need a probe.
+
+1. In **Burn bootloader**, set **Connection** to **USB (DFU)**.
+2. Put the board in DFU mode: hold **BOOT0** high (jumper or button), connect the board's **USB** to the laptop, then reset or power-cycle the board.
+3. Click **⟳**. The **Board in DFU mode** card shows *STM32 ROM bootloader …* with its serial and *1024 KiB at 0x08000000*.
+4. In **Firmware**, click **Fetch** (latest bootloader), and pick the board's role under **Provision node-id**.
+5. Leave **Verify after write** and **Start the bootloader when done** ticked, then click **Burn bootloader**. Don't unplug the USB cable while it runs.
+6. Wait for the green banner: *… provisioned as AMS (node 0x2) over USB DFU.*
+7. **Set BOOT0 back low**, or the next reset puts the board back into DFU.
+
+![Burn bootloader with USB (DFU) selected and a board found](images/burn-bootloader-dfu.png)
+*The USB (DFU) connection: the steps to enter DFU mode, and the board the app found.*
+
+![A finished USB burn, provisioned as AMS](images/burn-bootloader-dfu-done.png)
+*After a USB burn: verified by reading the flash back over USB, node ID set, and a reminder to put BOOT0 back.*
+
+> [!NOTE]
+> - **Windows:** with the board in DFU mode, run [Zadig](https://zadig.akeo.ie/) once, pick **STM32 BOOTLOADER**, choose **WinUSB** and click **Replace Driver**.
+> - **Linux:** add the DFU udev rule from [Installation](Installation#how-to-set-up-usb-dfu-only-for-new-boards).
+> - **macOS:** needs nothing.
+>
+> A USB burn always erases the whole chip, which is why there's no **Erase chip** button in USB mode.
 
 ## How to use a specific bootloader file or release
 

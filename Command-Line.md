@@ -150,6 +150,18 @@ $ can-flasher swd-flash --release --provision 0x2      # fetch the latest bootlo
 > [!IMPORTANT]
 > `swd-flash` only exists in builds made with the `swd` feature (`cargo install --path . --features swd`). The archives on the releases page **don't have it**. Most people should use **Burn bootloader** in the desktop app instead; see [Burn bootloader](Burn-Bootloader).
 
+## How to burn a bootloader over USB, no ST-LINK (`dfu-flash`)
+
+New in 3.2.0. Does the same as `swd-flash`, but over the board's own USB port. Put the board in DFU mode first: hold BOOT0 high, connect USB, then reset it.
+
+```console
+$ can-flasher dfu-list                                  # boards waiting in DFU mode
+$ can-flasher dfu-flash --release --provision ams       # latest bootloader + node ID
+$ can-flasher dfu-flash CAN_BL.elf --serial 2056348B5652
+```
+
+It always erases the whole chip, reads the image back over USB to verify it, then starts the bootloader. `--no-leave` keeps the board in DFU instead. Set BOOT0 back low afterwards. Like `swd-flash`, it's only in builds with the `swd` feature.
+
 ## How to change the node ID of a running board
 
 For a board that already has its bootloader. You type the role; the tool fills in the number, writes it and resets the board.
